@@ -1,0 +1,5 @@
+.rv-review .rv-head { display: flex; justify-content: space-between; margin-bottom: var(--size-4-3); }
+.rv-review .rv-muted { color: var(--text-muted); }
+.rv-review .rv-card blockquote { margin: 0 0 var(--size-4-2) 0; white-space: pre-wrap; }
+.rv-review .rv-source { font-size: var(--font-ui-small); color: var(--text-muted); cursor: pointer; }
+.rv-review .rv-buttons { display: flex; gap: var(--size-4-2); margin-top: var(--size-4-4); flex-wrap: wrap; }
