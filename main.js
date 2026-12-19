@@ -4,7 +4,7 @@ const { Plugin, ItemView, Notice, PluginSettingTab, Setting, TFile } = require('
 
 const VIEW_TYPE = 'recall-vault-review';
 const DAY = 86400000;
-const PRO_URL = 'https://4eok.185.8.106.224.sslip.io/h/M118?utm_source=obsidian';
+const PRO_URL = 'https://4eok.185.8.106.224.sslip.io/h/M118?utm_source=obsidian&utm_medium=plugin&utm_campaign=v102';
 
 const DEFAULT_SETTINGS = {
   dailyLimit: 20,
@@ -139,12 +139,7 @@ class ReviewView extends ItemView {
         this.render();
       });
       if (this.plugin.highlightCount > 0) {
-        const pro = root.createDiv({ cls: 'rv-pro-box' });
-        pro.createEl('p', { cls: 'rv-muted', text: 'Optional: turn these highlights into an AI topic map, 20 Q&A cards, and a 1-page summary (1 free batch).' });
-        const proRow = pro.createDiv({ cls: 'rv-pro-actions' });
-        const copyBtn = proRow.createEl('button', { text: 'Copy highlights' });
-        this.registerDomEvent(copyBtn, 'click', () => this.plugin.copyHighlightsForPro());
-        proRow.createEl('a', { text: 'Open Recall Vault Pro ↗', href: PRO_URL, attr: { target: '_blank', rel: 'noopener' } });
+        this.renderProBox(root, false);
       }
       return;
     }
@@ -162,6 +157,24 @@ class ReviewView extends ItemView {
     this.registerDomEvent(good, 'click', () => this.answer('good'));
     this.registerDomEvent(fail, 'click', () => this.answer('again'));
     this.registerDomEvent(skip, 'click', () => this.answer('skip'));
+    this.renderProBox(root, true);
+  }
+
+  renderProBox(root, compact) {
+    const pro = root.createDiv({ cls: compact ? 'rv-pro-box rv-pro-compact' : 'rv-pro-box' });
+    pro.createEl('p', {
+      cls: 'rv-muted',
+      text: compact
+        ? 'Optional: turn vault highlights into an AI Topic Map + 20 Q&A cards (1 free pack, ~5s, no card).'
+        : 'Optional: turn these highlights into an AI topic map, 20 Q&A cards, and a 1-page summary (1 free pack, ~5s auto-delivery, no card).'
+    });
+    const proRow = pro.createDiv({ cls: 'rv-pro-actions' });
+    const oneClickBtn = proRow.createEl('button', { text: 'Copy highlights & open free 5s pack ↗' });
+    this.registerDomEvent(oneClickBtn, 'click', () => this.plugin.copyAndOpenPro());
+    if (!compact) {
+      const copyBtn = proRow.createEl('button', { text: 'Copy only' });
+      this.registerDomEvent(copyBtn, 'click', () => this.plugin.copyHighlightsForPro());
+    }
   }
 
   async answer(kind) {
@@ -244,6 +257,11 @@ module.exports = class RecallVaultPlugin extends Plugin {
         this.refreshViews();
       }
     });
+    this.addCommand({
+      id: 'export-pro-pack',
+      name: 'Copy highlights & open free AI Topic Map pack',
+      callback: () => this.copyAndOpenPro()
+    });
     this.addSettingTab(new RecallSettingTab(this.app, this));
   }
 
@@ -295,6 +313,11 @@ module.exports = class RecallVaultPlugin extends Plugin {
       this.cards[c.id].due = now;
     }
     await this.saveAll();
+  }
+
+  async copyAndOpenPro() {
+    await this.copyHighlightsForPro();
+    window.open(PRO_URL, '_blank', 'noopener');
   }
 
   async copyHighlightsForPro() {

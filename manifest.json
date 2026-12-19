@@ -1,7 +1,7 @@
 {
   "id": "recall-vault-daily-review",
   "name": "Recall Vault Daily Review",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "minAppVersion": "1.4.0",
   "description": "Turn the highlights in your notes into short daily spaced-repetition review cards, with a link back to the source note.",
   "author": "DeskWorks AI",
