@@ -23,6 +23,11 @@ Run **Rescan vault for highlights** after adding many notes. Cards per day defau
 
 Everything stays in your vault. The plugin makes no network requests, has no account and collects no data. Review state is saved in the plugin's own `data.json`. A card is matched to its text, so editing a highlight starts that card over.
 
+## Free Companion Web Tool & Recall Vault Pro (Optional)
+
+- **Free browser tool (no login, runs offline):** [Obsidian Highlight → Topic Map & Study Quiz](https://qordjr2037-ctrl.github.io/workflow-playbooks/recall-vault/) — paste your `==highlights==` or `> quotes` to generate topic clusters and active-recall Q&A cards instantly.
+- **Recall Vault Pro (1 free pack, then $8/mo):** Turn a batch of vault highlights into a full AI topic map, spaced-repetition quiz deck, and 1-page synthesis → [Try 1 free pack](https://4eok.185.8.106.224.sslip.io/h/M118?utm_source=obsidian).
+
 ## Related, optional
 
 The free **Recall Vault** browser extension saves highlights from web pages and exports them as Markdown for the quote folder above (Firefox add-on under review).
