@@ -1,5 +1,8 @@
 # Recall Vault Daily Review
 
+> **Offline Readwise & Anki alternative for Obsidian** — SM-2 spaced repetition flashcards from your `==highlights==`, Kindle notes, and reading quotes (no manual card writing).
+> **Instant 5-sec free web demo:** [Highlight → Topic Map & Study Quiz](https://qordjr2037-ctrl.github.io/workflow-playbooks/recall-vault/?utm_source=obsidian) · [Try 1 Free Pro Synthesis Pack](https://4eok.185.8.106.224.sslip.io/h/M118?utm_source=obsidian)
+
 Reread what you highlighted, a few passages a day, before you forget it.
 
 The plugin collects the passages you marked in your notes and brings them back as short review cards in the right sidebar. Each card links back to the note it came from. Press **Got it** and the card comes back after 1, 3, 8 days and longer; press **Again** and it returns tomorrow.
