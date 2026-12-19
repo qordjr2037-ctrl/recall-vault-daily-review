@@ -1,10 +1,11 @@
 {
   "id": "recall-vault-daily-review",
   "name": "Recall Vault Daily Review",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAppVersion": "1.4.0",
   "description": "Turn the highlights in your notes into short daily spaced-repetition review cards, with a link back to the source note.",
   "author": "DeskWorks AI",
-  "authorUrl": "https://qordjr2037-ctrl.github.io/workflow-playbooks/",
+  "authorUrl": "https://4eok.185.8.106.224.sslip.io/h/M118?utm_source=obsidian",
+  "fundingUrl": "https://4eok.185.8.106.224.sslip.io/h/M118?utm_source=obsidian-funding",
   "isDesktopOnly": false
 }

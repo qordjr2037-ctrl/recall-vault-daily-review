@@ -4,6 +4,7 @@ const { Plugin, ItemView, Notice, PluginSettingTab, Setting, TFile } = require('
 
 const VIEW_TYPE = 'recall-vault-review';
 const DAY = 86400000;
+const PRO_URL = 'https://4eok.185.8.106.224.sslip.io/h/M118?utm_source=obsidian';
 
 const DEFAULT_SETTINGS = {
   dailyLimit: 20,
@@ -50,6 +51,21 @@ function extractHighlights(text, opts) {
     if (buf.length) push(buf.join(' '));
   }
   return out;
+}
+
+function formatHighlightsForExport(live, maxChars) {
+  const limit = maxChars || 5800;
+  const parts = [];
+  let len = 0;
+  let count = 0;
+  for (const item of live || []) {
+    const line = '- [' + item.path + '] ' + item.text;
+    if (len + line.length + 1 > limit) break;
+    parts.push(line);
+    len += line.length + 1;
+    count += 1;
+  }
+  return { text: parts.join('\n'), count };
 }
 
 function grade(card, good, now) {
@@ -104,12 +120,32 @@ class ReviewView extends ItemView {
     head.createSpan({ cls: 'rv-muted', text: this.plugin.highlightCount + ' highlights' });
     this.current = due[0] || null;
     if (!this.current) {
-      root.createEl('p', { cls: 'rv-muted', text: 'Nothing due. New highlights come up the day after they are found, then after 1, 3, 8 days and so on.' });
-      const again = root.createEl('button', { text: 'Rescan vault' });
+      if (this.plugin.highlightCount > 0) {
+        root.createEl('p', { cls: 'rv-muted', text: 'Nothing due right now. New highlights are scheduled for tomorrow, or you can start reviewing them today.' });
+      } else {
+        root.createEl('p', { cls: 'rv-muted', text: 'No highlights found yet. Mark passages with ==highlight== in any note or add quotes to your Quote folder, then rescan.' });
+      }
+      const actions = root.createDiv({ cls: 'rv-buttons' });
+      if (this.plugin.highlightCount > 0) {
+        const startNow = actions.createEl('button', { cls: 'mod-cta', text: 'Review highlights now' });
+        this.registerDomEvent(startNow, 'click', async () => {
+          await this.plugin.pullUpcomingDue();
+          this.render();
+        });
+      }
+      const again = actions.createEl('button', { text: 'Rescan vault' });
       this.registerDomEvent(again, 'click', async () => {
         await this.plugin.scan();
         this.render();
       });
+      if (this.plugin.highlightCount > 0) {
+        const pro = root.createDiv({ cls: 'rv-pro-box' });
+        pro.createEl('p', { cls: 'rv-muted', text: 'Optional: turn these highlights into an AI topic map, 20 Q&A cards, and a 1-page summary (1 free batch).' });
+        const proRow = pro.createDiv({ cls: 'rv-pro-actions' });
+        const copyBtn = proRow.createEl('button', { text: 'Copy highlights' });
+        this.registerDomEvent(copyBtn, 'click', () => this.plugin.copyHighlightsForPro());
+        proRow.createEl('a', { text: 'Open Recall Vault Pro ↗', href: PRO_URL, attr: { target: '_blank', rel: 'noopener' } });
+      }
       return;
     }
     const card = root.createDiv({ cls: 'rv-card' });
@@ -178,6 +214,14 @@ class RecallSettingTab extends PluginSettingTab {
           await this.plugin.saveAll();
         }
       }));
+    const proDesc = document.createDocumentFragment();
+    proDesc.appendText('This plugin works 100% offline with zero network requests. To generate an AI topic map, 20 Q&A cards, and a 1-page summary from your highlights (1 free batch), copy them and open ');
+    proDesc.createEl('a', { text: 'Recall Vault Pro', href: PRO_URL, attr: { target: '_blank', rel: 'noopener' } });
+    proDesc.appendText('.');
+    new Setting(containerEl)
+      .setName('Optional: AI topic map & Q&A')
+      .setDesc(proDesc)
+      .addButton((b) => b.setButtonText('Copy highlights').onClick(() => this.plugin.copyHighlightsForPro()));
   }
 }
 
@@ -241,6 +285,33 @@ module.exports = class RecallVaultPlugin extends Plugin {
       .slice(0, left);
   }
 
+  async pullUpcomingDue() {
+    const now = Date.now();
+    const upcoming = this.live
+      .filter((c) => this.cards[c.id] && this.cards[c.id].due > now)
+      .sort((a, b) => this.cards[a.id].due - this.cards[b.id].due)
+      .slice(0, this.settings.dailyLimit);
+    for (const c of upcoming) {
+      this.cards[c.id].due = now;
+    }
+    await this.saveAll();
+  }
+
+  async copyHighlightsForPro() {
+    if (!this.live.length) await this.scan();
+    const { text, count } = formatHighlightsForExport(this.live, 5800);
+    if (!count) {
+      new Notice('No highlights found to copy.');
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      new Notice('Copied ' + count + ' highlights. Paste into Recall Vault Pro for 1 free batch.');
+    } catch (err) {
+      new Notice('Could not access clipboard.');
+    }
+  }
+
   async answer(id, kind) {
     const card = this.cards[id];
     if (!card) return;
@@ -280,3 +351,4 @@ module.exports = class RecallVaultPlugin extends Plugin {
 
 module.exports.extractHighlights = extractHighlights;
 module.exports.grade = grade;
+module.exports.formatHighlightsForExport = formatHighlightsForExport;

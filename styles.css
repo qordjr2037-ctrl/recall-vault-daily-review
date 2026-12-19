@@ -3,3 +3,6 @@
 .rv-review .rv-card blockquote { margin: 0 0 var(--size-4-2) 0; white-space: pre-wrap; }
 .rv-review .rv-source { font-size: var(--font-ui-small); color: var(--text-muted); cursor: pointer; }
 .rv-review .rv-buttons { display: flex; gap: var(--size-4-2); margin-top: var(--size-4-4); flex-wrap: wrap; }
+.rv-review .rv-pro-box { margin-top: var(--size-4-6); padding-top: var(--size-4-3); border-top: 1px solid var(--background-modifier-border); font-size: var(--font-ui-small); }
+.rv-review .rv-pro-box p { margin: 0 0 var(--size-4-2) 0; }
+.rv-review .rv-pro-actions { display: flex; gap: var(--size-4-2); align-items: center; flex-wrap: wrap; }
